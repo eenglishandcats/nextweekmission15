@@ -373,6 +373,7 @@ button:disabled { opacity: .52; }
 .map-day-tasks { display: grid; gap: 3px; font-size: 14px; line-height: 1.24; overflow-wrap: anywhere; }
 .map-day-event, .map-day-note { color: #754134; font-size: 12px; line-height: 1.3; font-weight: 600; }
 .route-summary { color: var(--ink); font-size: 14px; }
+.mock-prep { display: inline-block; border: 0; background: transparent; color: var(--gold); text-decoration: underline; text-underline-offset: .15em; padding: 10px 2px; }
 .additional { width: 100%; display: grid; gap: 2px; text-align: left; }
 .additional b { color: var(--gold); }
 .additional span { color: var(--muted); }
@@ -729,7 +730,6 @@ const WEEK = {
    "d": "пн",
    "date": "14.12",
    "city": "первый день на острове",
-   "event": "обязательный пробник «Декабрь» на платформе",
    "release": "вышли 4 видео по грамматике"
   },
   {
@@ -947,12 +947,20 @@ const WEEK = {
    "tier": 3,
    "title": "челленджи Офф Кампуса",
    "about": "Выбери челлендж в Офф Кампусе."
+  },
+  {
+   "id": "mock",
+   "minutes": 120,
+   "title": "Обязательный пробник «Декабрь»",
+   "short": "Пробник «Декабрь»",
+   "about": "Пробник уже открыт на платформе. Выдели минимум 2 часа в среду или в свободный выходной и пройди его одним блоком.",
+   "tip": "Если пока не знаешь, как писать эссе или выполнять устное задание 4, сначала посмотри запись ознакомительного семинара от 12 декабря (1 час). Там разбирали стратегии. Короткие уроки с разбором шаблонов эссе и устного задания 4 лежат в «Базе знаний» на платформе."
   }
  ],
  "whereToFind": [
   {
-   "what": "приветствие и вводный семинар",
-   "hint": "На платформе есть видео-приветствие от Сони и запись вводного семинара."
+   "what": "приветствие и ознакомительный семинар",
+   "hint": "На платформе есть видео-приветствие от Сони и запись ознакомительного семинара от 12 декабря (1 час). В записи — стратегии для пробника."
   },
   {
    "what": "грамматика и лексика",
@@ -968,7 +976,7 @@ const WEEK = {
   },
   {
    "what": "пробник",
-   "hint": "Пробник «Декабрь» вышел в понедельник. Его проходят все. Выдели на него отдельное время, длительность пробника не входит в расчёт маршрута."
+   "hint": "Пробник «Декабрь» открыт. Ищи двухчасовой блок на карте в среду или в свободный выходной. Перед пробником можно посмотреть часовой семинар от 12 декабря и короткие уроки по эссе и устному заданию 4 в «Базе знаний»."
   },
   {
    "what": "база знаний",
@@ -999,8 +1007,8 @@ const WEEK = {
    "Видео от Сони на платформе: как устроен курс и где что лежит."
   ],
   [
-   "вводный семинар",
-   "Вводный семинар уже прошёл. На платформе можно посмотреть запись и узнать, как учиться на курсе."
+   "ознакомительный семинар · 12 декабря",
+   "На платформе есть часовая запись. Посмотри её перед пробником, если ещё не знаешь стратегии и как подходить к письменным и устным заданиям."
   ],
   [
    "как устроена неделя",
@@ -1016,7 +1024,7 @@ const WEEK = {
   ],
   [
    "пробник",
-   "Пробник «Декабрь» вышел в понедельник. Его проходят все. Выдели на него отдельное время, длительность пробника не входит в расчёт маршрута."
+   "Пробник «Декабрь» проходят все. Маршрут предложит среду или свободный выходной и отведёт на него минимум 2 часа в дополнение к занятиям."
   ],
   [
    "ДЗ · тест PRO",
@@ -1028,7 +1036,6 @@ const WEEK = {
    true
   ]
  ],
- "mock": "Пробник «Декабрь» — на платформе с пн 14.12. Он покажет твой стартовый уровень.",
  "routes": {
   "super": {
    "name": "Суперминимум",
@@ -1195,16 +1202,20 @@ function seminarDuration(item) {
 function timeBreakdown(route) {
   const seminar = routeTask(byId('sem'), route);
   const selfStudy = fmt(total(route) - seminar.minutes);
-  return `≈ ${selfStudy} самостоятельно + ${seminarDuration(seminar)} на эфир${route === 'max' ? ' + доп. практика' : ''}.`;
+  return `≈ ${selfStudy} самостоятельно + ${seminarDuration(seminar)} на эфир${route === 'max' ? ' + доп. практика' : ''}. Ещё минимум 2 ч на пробник.`;
 }
 
 const DAY_SOFT = 120;
 const DAY_MAX = 150;
+const MOCK_DAYS = [3, 6, 7];
 function schedule(items, busy) {
   const placed = {};
   const load = {};
   const ids = new Set(items.map(item => item.id));
   const seminar = items.find(item => item.id === 'sem');
+  const mock = items.find(item => item.id === 'mock');
+  const mockDay = mock ? MOCK_DAYS.find(day => !busy.has(day)) : undefined;
+  if (mock) placed.mock = mockDay ? { day: mockDay } : { unplaced: true };
 
   // У эфира фиксированные дата и время, даже если четверг отмечен занятым.
   if (seminar) {
@@ -1226,7 +1237,7 @@ function schedule(items, busy) {
       const end = item.deadline?.day ?? 7;
       const candidates = [];
       for (let day = start; day <= end; day++) {
-        if (!busy.has(day)) candidates.push(day);
+        if (!busy.has(day) && day !== mockDay) candidates.push(day);
       }
       if (dependency?.unplaced || !candidates.length) {
         placed[item.id] = { unplaced: true };
@@ -1263,7 +1274,7 @@ function esc(text) {
   return String(text).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 }
 function plan() {
-  const items = routeItems(S.route);
+  const items = [...routeItems(S.route), byId('mock')];
   const scheduled = items.filter(item => item.minutes != null);
   return { items, placed: schedule(scheduled, S.busy) };
 }
@@ -1293,11 +1304,12 @@ function renderDayTile(day, plan) {
     if (S.busy.has(day)) titles.push('занятый день');
     else if (!date.event && !dayNote(day)) titles.push('передышка');
   }
+  const hasMock = items.some(item => item.id === 'mock');
   const hasSeminar = items.some(item => item.id === 'sem');
   const event = hasSeminar ? '18:00 мск · полный эфир 90–120 мин' : date.event;
   const note = hasSeminar && S.busy.has(day) ? 'день отмечен занятым' : dayNote(day);
   return `<button class="map-day${finished ? ' finished' : ''}" data-open-day="${day}">
-    <span class="map-day-top"><b>${date.d} ${date.date}</b>${minutes ? `<span>${durationLabel(minutes, minutesMax)}</span>` : ''}</span>
+    <span class="map-day-top"><b>${date.d} ${date.date}</b>${minutes ? `<span>${hasMock ? 'от ' : ''}${durationLabel(minutes, minutesMax)}</span>` : ''}</span>
     <span class="map-day-tasks">${titles.map(title => `<span>${esc(title)}</span>`).join('')}</span>
     ${event ? `<span class="map-day-event">${esc(event)}</span>` : ''}
     ${date.release ? `<span class="map-day-note">${esc(date.release)}</span>` : ''}
@@ -1315,9 +1327,10 @@ function renderMap() {
       <div><p class="eyebrow">${WEEK.datesShort}</p><h2 tabindex="-1">твоя неделя</h2></div>
       <div class="map-settings">${route.name}<br><b>${routeTime(S.route)}</b></div>
     </div>
-    <p class="route-summary">${sayOf(S.route)}</p>${S.base === "strong" ? `<p class="hint">B1+: по грамматике есть пятиминутка, по лексике — скрипт для самопроверки</p>` : ""}${WEEK.onboarding ? `<button class="additional start-card" data-modal="onboarding"><b>старт курса: с чего начать</b><span>как пользоваться маршрутом, найти скрипты и пройти пробник</span></button>` : ""}
+    <p class="route-summary">${sayOf(S.route)}</p>
+    <p class="hint">На обязательный пробник заложи ещё минимум 2 часа. <button class="mock-prep" type="button" data-info="mock">Как подготовиться</button></p>${S.base === "strong" ? `<p class="hint">B1+: по грамматике есть пятиминутка, по лексике — скрипт для самопроверки</p>` : ""}${WEEK.onboarding ? `<button class="additional start-card" data-modal="onboarding"><b>старт курса: с чего начать</b><span>как пользоваться маршрутом, найти скрипты и пройти пробник</span></button>` : ""}
     <div class="map-grid">${WEEK.days.slice(1).map((date, i) => renderDayTile(i + 1, p)).join('')}</div>
-    ${unplaced.length ? `<button class="notice" data-modal="unplaced">не поместилось: ${unplaced.length} · изменить план</button>` : ''}
+    ${unplaced.length ? `<button class="notice" data-modal="unplaced">${p.placed.mock.unplaced ? 'найди 2 часа на пробник в среду или в выходные' : 'не поместилось: ' + unplaced.length + ' · изменить план'}</button>` : ''}
     ${extras.length ? `<button class="additional" data-modal="extra">
       <b>дополнительная практика</b>
       <span>Офф Кампус, доп. варианты ЕГЭ, МУРлинго, Чтиво + Зыриво, лексические карточки</span>
@@ -1349,7 +1362,8 @@ if(pageIndex===0) h = `
 if(pageIndex===1) h = `
   <section class="page setup" aria-labelledby="timeQuestion">
     ${POSTCARD_ART}
-    <h2 tabindex="-1" id="timeQuestion">Сколько времени у тебя есть на английский на этой неделе?</h2>
+    <h2 tabindex="-1" id="timeQuestion">Сколько времени у тебя есть на занятия на этой неделе?</h2>
+    <p class="hint">Пробник займёт минимум 2 часа. Здесь выбери время на остальные занятия.</p>
     <div class="route-choices">${WEEK.hours.map(option => `
       <button class="choice" type="button" data-hours="${option.id}">
         <b>${option.label}</b>
@@ -1419,7 +1433,7 @@ function toggleLessonHelp(button, visible, hover = false) {
 function taskHTML(item) {
   const done = !!S.checks[checkId(item)];
   const minutes = minsOf(item);
-  const duration = minutes ? `<span>≈ ${item.id === "sem" ? seminarDuration(item) : fmt(minutes)}</span>` : '';
+  const duration = minutes ? `<span>${item.id === 'mock' ? 'от ' : '≈ '}${item.id === 'sem' ? seminarDuration(item) : fmt(minutes)}</span>` : '';
   const title = `<button class="task-name" data-info="${item.id}">${esc(item.title)}</button>`;
   const due = item.deadline ? `<span class="deadline">до ${esc(item.deadline.label)}</span>` : '';
   return `<article class="task${done ? ' done' : ''}">
@@ -1524,7 +1538,8 @@ function openModal(type) {
     const p = plan();
     const unplaced = p.items.filter(item => p.placed[item.id]?.unplaced);
     modal('нужен свободный день', `
-      <p>Освободи день между выходом задания и его дедлайном.</p>
+      ${p.placed.mock.unplaced ? '<p>Для пробника отметь свободной среду, субботу или воскресенье.</p>' : ''}
+      ${unplaced.some(item => item.id !== 'mock') ? '<p>Для остальных заданий отметь свободный день между их выходом и дедлайном.</p>' : ''}
       ${taskList(unplaced)}
       <button class="primary" id="changeDays">изменить план</button>`);
   }
