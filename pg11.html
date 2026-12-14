@@ -428,6 +428,11 @@ button:disabled { opacity: .52; }
 .modal h2 { font-size: clamp(24px, 5vw, 34px); }
 .modal-content, .text-list, .task-list { display: flex; flex-direction: column; gap: 10px; }
 .modal-content { margin-top: 12px; }
+.channel-link { color: #733729; text-decoration: underline; text-underline-offset: .15em; }
+.monday-release { border-top: 1px solid #bd775c; padding-top: 8px; }
+.monday-release h3 { margin: 0 0 6px; }
+.monday-release ul { margin: 0; padding-left: 1.25em; }
+.monday-release li + li { margin-top: 6px; }
 .modal-content .primary { width: 100%; }
 .platform-note {
   padding: 11px 13px;
@@ -717,7 +722,8 @@ const WEEK = {
    "d": "пн",
    "date": "14.12",
    "city": "первый день на острове",
-   "event": "пробник «Декабрь» на платформе"
+   "event": "пробник «Декабрь» на платформе",
+   "release": "вышли 4 видео по грамматике"
   },
   {
    "d": "вт",
@@ -765,7 +771,7 @@ const WEEK = {
    "id": "g1",
    "day": 1,
    "tier": 1,
-   "minutes": 30,
+   "minutes": 50,
    "only": "weak",
    "superWeak": true,
    "title": "основная грамматическая лекция · Present Simple, Present Continuous и пассив",
@@ -777,22 +783,21 @@ const WEEK = {
    "id": "g2",
    "day": 1,
    "tier": 1,
-   "minutes": 20,
-   "minutesStrong": 30,
+   "minutes": 40,
    "superStrong": true,
    "title": "практика ЕГЭ · грамматика",
    "about": "потренируешь 19–24 на оригинальных текстах ФИПИ: отрицания do / does not, тренды, пассив — и вопросы для устного задания 2",
    "exam": "19–24, устное 2",
    "after": "g1",
-   "short": "практика ЕГЭ (грам.)"
+   "short": "практика ЕГЭ (грам.)",
+   "superWeak": true
   },
   {
    "id": "v1",
    "day": 2,
    "tier": 1,
-   "minutes": 30,
+   "minutes": 50,
    "only": "weak",
-   "superWeak": true,
    "title": "основная лексическая лекция · семья, друзья, повседневная жизнь",
    "about": "научишься рассказывать о семье и этапах жизни, разберешь статью и аудирование о спорах с родителями",
    "exam": "слова для устных заданий 3 и 4, письма и эссе",
@@ -802,14 +807,14 @@ const WEEK = {
    "id": "v2",
    "day": 2,
    "tier": 1,
-   "minutes": 20,
-   "minutesStrong": 30,
+   "minutes": 40,
    "superStrong": true,
    "title": "практика ЕГЭ · лексика",
    "about": "словообразование -ment / -ion / -ence, say / tell / speak / talk, аудирование ФИПИ и факты о России для письма",
    "exam": "25–29, 30–36, аудирование 3–9, письмо 37",
    "after": "v1",
-   "short": "практика ЕГЭ (лекс.)"
+   "short": "практика ЕГЭ (лекс.)",
+   "omitCompactWeak": true
   },
   {
    "id": "sem",
@@ -823,22 +828,17 @@ const WEEK = {
    "exam": "устное 2, устное 4, письмо 37, эссе 38.1, аудирование 1, чтение 10, 30–36",
    "short": "семинар · практика №1",
    "tip": "Подключайся онлайн в чт 17.12, 18:00 мск. Приноси вопросы по урокам и заданиям — разберём их вместе в эфире.",
-   "variants": {
+   "shortMinutes": {
     "super": {
-     "idForCheck": "sem-60",
-     "minutes": 60,
-     "title": "семинар · практика №1 · первые 60 мин онлайн",
-     "short": "семинар · практика №1 · первые 60 мин",
-     "about": "Подключись к началу семинара онлайн. Принеси вопросы по урокам и задай их в эфире.",
-     "tip": "Начало в чт 17.12, 18:00 мск. Если сможешь, останься до конца."
+     "weak": 30,
+     "strong": 40
     },
     "compact": {
-     "idForCheck": "sem-75",
-     "minutes": 75,
-     "title": "семинар · практика №1 · первые 75 мин онлайн",
-     "short": "семинар · практика №1 · первые 75 мин",
-     "about": "Подключись к началу семинара онлайн. Принеси вопросы по урокам и задай их в эфире.",
-     "tip": "Начало в чт 17.12, 18:00 мск. Если сможешь, останься до конца."
+     "weak": 40,
+     "strong": 75
+    },
+    "min": {
+     "weak": 60
     }
    }
   },
@@ -907,7 +907,8 @@ const WEEK = {
    "id": "read-watch",
    "tier": 3,
    "title": "Чтиво + Зыриво",
-   "about": "Найди подборку «Чтиво + Зыриво» в Telegram-канале курса."
+   "about": "Ищи подборку «Чтиво + Зыриво» в закрытом Telegram-канале курса.",
+   "telegram": true
   },
   {
    "id": "murlingo",
@@ -941,7 +942,7 @@ const WEEK = {
   },
   {
    "what": "грамматика и лексика",
-   "hint": "У каждой лекции два видео — основная лекция и практика ЕГЭ."
+   "hint": "Основные лекции по грамматике и лексике — по 50 мин, практика ЕГЭ — по 40 мин. В понедельник также вышли пятиминутка для повтора и доп. практика по пассиву."
   },
   {
    "what": "три домашних теста",
@@ -965,7 +966,8 @@ const WEEK = {
   },
   {
    "what": "дополнительная практика",
-   "hint": "«Чтиво + Зыриво» — в Telegram-канале курса. Также задания в МУРлинго, доп. варианты в базе заданий, лексические карточки на платформе и челленджи Офф Кампуса."
+   "hint": "«Чтиво + Зыриво» ищи в закрытом Telegram-канале курса. Ещё можно порешать задания в МУРлинго, потренироваться по вариантам из банка, повторить карточки и выбрать челлендж Офф Кампуса.",
+   "telegram": true
   }
  ],
  "missedDay": [
@@ -984,7 +986,7 @@ const WEEK = {
   ],
   [
    "как устроена неделя",
-   "пн — грамматика, вт — лексика, чт 18:00 — семинар. У каждой лекции два видео: основная лекция (поднимает уровень языка) и практика ЕГЭ (задания экзамена)."
+   "Пн — грамматика, вт — лексика, чт в 18:00 мск — семинар. Основные лекции длятся по 50 минут, практики ЕГЭ — по 40. В понедельник ещё открылись два видео по желанию: пятиминутка и доп. практика ЕГЭ по пассиву."
   ],
   [
    "база знаний",
@@ -997,34 +999,39 @@ const WEEK = {
   [
    "пробник",
    "Пробник «Декабрь» — на платформе с пн 14.12. Он покажет твой стартовый уровень."
+  ],
+  [
+   "закрытый Telegram-канал",
+   "Здесь выходит «Чтиво + Зыриво» и появляются новости курса.",
+   true
   ]
  ],
  "mock": "Пробник «Декабрь» — на платформе с пн 14.12. Он покажет твой стартовый уровень.",
  "routes": {
   "super": {
    "name": "Суперминимум",
-   "weak": "Два основных видео и первый час онлайн-семинара.",
-   "strong": "Две практики ЕГЭ и первый час онлайн-семинара."
+   "weak": "Основная грамматическая лекция, практика ЕГЭ по грамматике и первые 30 минут семинара онлайн.",
+   "strong": "Обе практики ЕГЭ по 40 минут и первые 40 минут семинара онлайн."
   },
   "min": {
    "name": "Полный маршрут",
-   "weak": "Основная лекция и практика ЕГЭ по грамматике — 50 мин, по лексике — 50 мин, семинар — 90 мин.",
-   "strong": "Основные лекции можно пропустить: практика ЕГЭ по грамматике и лексике — по 30 мин, семинар — 90 мин."
+   "weak": "Обе основные лекции по 50 минут, обе практики ЕГЭ по 40 минут и первый час семинара онлайн.",
+   "strong": "Обе практики ЕГЭ по 40 минут и полный семинар онлайн."
   },
   "opt": {
    "name": "Оптимум",
-   "weak": "Все уроки. Плюс три домашних теста: к грамматике, к лексике и к семинару.",
+   "weak": "Обе основные лекции, обе практики ЕГЭ, полный семинар и три домашних теста.",
    "strong": "Практика ЕГЭ, семинар. Плюс три домашних теста и домашка PRO."
   },
   "max": {
    "name": "Роскошный максимум",
-   "weak": "Все уроки, домашки и дополнительная практика: Офф Кампус, доп. варианты ЕГЭ, МУРлинго.",
+   "weak": "План «Оптимум» и дополнительная практика: Офф Кампус, доп. варианты ЕГЭ и МУРлинго.",
    "strong": "Весь план и дополнительная практика: Офф Кампус, доп. варианты ЕГЭ, МУРлинго."
   },
   "compact": {
    "name": "Базовый минимум",
-   "weak": "Обе лекции, обе практики ЕГЭ и первые 75 минут онлайн-семинара.",
-   "strong": "Две практики ЕГЭ и первые 75 минут онлайн-семинара."
+   "weak": "Обе основные лекции, практика ЕГЭ по грамматике и первые 40 минут семинара онлайн.",
+   "strong": "Обе практики ЕГЭ по 40 минут и первые 75 минут семинара онлайн."
   }
  },
  "hours": [
@@ -1045,7 +1052,7 @@ const WEEK = {
   {
    "id": "4h",
    "label": "4 ч",
-   "sub": "Занятия недели и семинар целиком.",
+   "sub": "Обе практики ЕГЭ и семинар с учётом уровня.",
    "route": "min",
    "name": "Полный маршрут"
   },
@@ -1063,7 +1070,26 @@ const WEEK = {
    "route": "max",
    "name": "Роскошный максимум"
   }
- ]
+ ],
+ "mondayVideos": [
+  [
+   "Основная грамматическая лекция · 50 мин",
+   "Разбор Present Simple, Present Continuous и пассива. Если у тебя B1+, можешь перейти сразу к практике."
+  ],
+  [
+   "Практика ЕГЭ по грамматике · 40 мин",
+   "Основная практика недели в формате экзамена."
+  ],
+  [
+   "Пятиминутка · по желанию",
+   "Повтори теорию. Если совсем мало времени, посмотри её вместо полной лекции."
+  ],
+  [
+   "Доп. практика ЕГЭ по пассиву · по желанию",
+   "Если хочешь сразу основательно отработать пассив, реши этот дополнительный блок."
+  ]
+ ],
+ "telegram": "https://t.me/+mMUNGlP9nQM4ZWQ6"
 };
 /* ================== КОНЕЦ ДАННЫХ НЕДЕЛИ ================== */
 
@@ -1081,19 +1107,28 @@ function saveChecks() {
 
 function byId(id) { return WEEK.items.find(item => item.id === id); }
 function routeTask(item, route) {
-  const variant = item.variants?.[route];
-  return variant ? { ...item, ...variant } : item;
+  const minutes = item.shortMinutes?.[route]?.[S.base];
+  if (!minutes) return item;
+  return {
+    ...item,
+    minutes,
+    idForCheck: `sem-${minutes}`,
+    title: `${item.title} · первые ${minutes} мин онлайн`,
+    short: `${item.short} · первые ${minutes} мин`,
+    about: 'Подключись к началу семинара онлайн. Принеси вопросы по урокам и задай их в эфире.',
+    tip: 'Начало в чт 17.12, 18:00 мск. Если сможешь, останься до конца.'
+  };
 }
 function checkId(item) { return item.idForCheck ?? item.id; }
 function routeItems(route) {
   return WEEK.items.filter(item => {
     if (item.only && item.only !== S.base) return false;
     if (route === 'super') return S.base === 'strong' ? item.superStrong : item.superWeak;
+    if (route === 'compact' && S.base === 'weak' && item.omitCompactWeak) return false;
     return item.tier > 0 && item.tier <= ROUTE_LEVELS[route];
   }).map(item => routeTask(item, route));
 }
 function minsOf(item) {
-  if (S.base === 'strong' && item.minutesStrong) return item.minutesStrong;
   return item.minutes;
 }
 function sayOf(route) { return WEEK.routes[route][S.base]; }
@@ -1217,6 +1252,7 @@ function renderDayTile(day, plan) {
     <span class="map-day-top"><b>${date.d} ${date.date}</b>${minutes ? `<span>${fmt(minutes)}</span>` : ''}</span>
     <span class="map-day-tasks">${titles.map(title => `<span>${esc(title)}</span>`).join('')}</span>
     ${event ? `<span class="map-day-event">${esc(event)}</span>` : ''}
+    ${date.release ? `<span class="map-day-note">${esc(date.release)}</span>` : ''}
     ${note ? `<span class="map-day-note">${esc(note)}</span>` : ''}
     ${items.length ? `<span class="map-day-count">${done}/${items.length}${finished ? ' ✓' : ''}</span>` : ''}
   </button>`;
@@ -1330,6 +1366,13 @@ function modal(title, body) {
   el('modalWrap').hidden = false;
   el('close').focus();
 }
+function telegramLink() {
+  return `<p><a class="channel-link" href="${esc(WEEK.telegram)}" target="_blank" rel="noopener noreferrer">Перейти в закрытый Telegram-канал курса</a></p>`;
+}
+function mondayVideos() {
+  const videos = WEEK.mondayVideos.map(([title, note]) => `<li><strong>${esc(title)}</strong><br>${esc(note)}</li>`).join('');
+  return `<section class="monday-release"><h3>В понедельник вышли 4 видео</h3><ul>${videos}</ul></section>`;
+}
 function openDay(day) {
   modalState = { type: 'day', day };
   const date = WEEK.days[day];
@@ -1338,7 +1381,9 @@ function openDay(day) {
   const empty = S.busy.has(day)
     ? 'ты отметил этот день занятым'
     : 'можно повторить слова, закончить начатое или отдохнуть';
-  modal(date.d + ' ' + date.date + ' · ' + date.city, notes + (items.length ? taskList(items) : `<p>${empty}</p>`));
+  const tasks = items.length ? taskList(items) : `<p>${empty}</p>`;
+  const release = date.release ? mondayVideos() : '';
+  modal(date.d + ' ' + date.date + ' · ' + date.city, notes + tasks + release);
 }
 function info(id) {
   const item = routeTask(byId(id), S.route);
@@ -1349,7 +1394,7 @@ function info(id) {
   if (previous?.day) back = `<button class="primary" data-open-day="${previous.day}">к делам дня</button>`;
   if (previous?.type === 'extra') back = '<button class="primary" data-modal="extra">к дополнительной практике</button>';
   modal(item.title, `
-    <div><label>что делать</label><p>${esc(item.about)}</p></div>
+    <div><label>что делать</label><p>${esc(item.about)}</p>${item.telegram ? telegramLink() : ''}</div>
     ${item.exam ? `<div><label>где пригодится</label><p>${esc(item.exam)}</p></div>` : ''}
     ${tip ? `<p>${esc(tip)}</p>` : ''}
     ${item.deadline ? `<p class="deadline">сдать до ${esc(item.deadline.label)}</p>` : ''}
@@ -1362,10 +1407,10 @@ function openModal(type) {
       <p>Посмотри зимний мультфильм на английском с английскими субтитрами. Лови, что герои делают всегда, а что — прямо сейчас: это Present Simple и Present Continuous.</p>`);
   }
   if (type === 'onboarding') {
-    modal('старт курса', `<div class="text-list">${WEEK.onboarding.map(([t, x]) => `<div class="help-item"><strong>${esc(t)}</strong><p>${esc(x)}</p></div>`).join('')}</div>`);
+    modal('старт курса', `<div class="text-list">${WEEK.onboarding.map(([t, x, telegram]) => `<div class="help-item"><strong>${esc(t)}</strong><p>${esc(x)}</p>${telegram ? telegramLink() : ''}</div>`).join('')}</div>`);
   }
   if (type === 'where') {
-    const sources = WEEK.whereToFind.map(source => `<div class="help-item"><strong>${esc(source.what)}</strong><p>${esc(source.hint)}</p></div>`).join('');
+    const sources = WEEK.whereToFind.map(source => `<div class="help-item"><strong>${esc(source.what)}</strong><p>${esc(source.hint)}</p>${source.telegram ? telegramLink() : ''}</div>`).join('');
     modal('материалы недели', `<p class="platform-note">${esc(byId('mission').about)}</p><div class="text-list">${sources}</div>`);
   }
   if (type === 'care') {
